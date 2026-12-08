@@ -1,0 +1,110 @@
+body {
+    font: 12px sans-serif;
+}
+
+#legend {
+    font: 12px sans-serif;
+}
+
+.tick>line {
+    fill: none;
+    stroke: black;
+}
+
+.tick>text {
+    fill: black;
+}
+
+path.domain {
+    fill: none;
+    stroke-width: 2px;
+    stroke: black;
+}
+
+#wrapper {
+    clear: both;
+}
+
+
+#chart2 {
+    float: left;
+}
+
+#chart3 {
+    float: left;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 30px;
+    margin-left: 20px;
+}
+
+.low_cal {
+    fill: #F34F4F;
+}
+
+.med_cal {
+    fill: #F27950;
+}
+
+.high_cal {
+    fill: #F2BF50;
+}
+
+.non_brushed {
+    fill: grey !important;
+}
+
+.zoom-control,
+.save-control,
+.search-control, 
+.table-view-control{
+    display: none !important;
+}
+
+#wrapper {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+}
+
+#wrapper {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+}
+
+#chart1 {
+    width: 750px;              /* fixed sizes, so d3plus doesn't grow the chart */
+    height: 500px;
+}
+
+#chart2 {
+    width: 400px;
+    height: 400px;
+}
+
+.chart-title {
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+.controls {
+    display: flex;
+    border: 1px solid #d0d0d0;
+    width:350px;
+}
+
+.controls legend {
+    padding: 0 6px;
+    color: #555c66;
+}
+
+.dv-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    color: #555c66;
+}
+

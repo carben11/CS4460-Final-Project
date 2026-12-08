@@ -1,0 +1,216 @@
+
+// Dimensions
+var width1 = 750;
+var height1 = 500;
+
+var width2 = 400;
+var height2 = 440;
+
+var category = "All";
+var horAxis = "Protein";
+var chartType = "Bee Swarm Plot"
+
+var svg = d3.select('svg');
+
+var data = [];
+var selected = [{},{}];
+var lastSelected = 1;
+
+var label = "Food";
+
+
+const METRICS = [
+  { key: "Calories",      label: "Calories",      unit: "",   dv: 2000  },
+  { key: "Total_Fat",     label: "Fat",           unit: "g",  dv: 78    },
+  { key: "Saturated_Fat", label: "Saturated fat", unit: "g",  dv: 20    },
+  { key: "Cholesterol",   label: "Cholesterol",   unit: "mg", dv: 300   },
+  { key: "Sodium",        label: "Sodium",        unit: "mg", dv: 2300  },
+  { key: "Protein",       label: "Protein",       unit: "g",  dv: 100,  },
+  { key: "Total_Carbs",   label: "Carbs",         unit: "g",  dv: 275   },
+  { key: "Fiber",         label: "Fiber",         unit: "g",  dv: 28    },
+  { key: "Sugars",        label: "Sugars",        unit: "g",  dv: 50    }
+];
+
+const swarmChart = new d3plus.Plot().select("#chart1");
+const radarChart = new d3plus.Radar().select("#chart2");
+
+var swarmConfig = {
+    data: data,
+    groupBy: "Item",
+    color: "TopLabel",
+    x: "Calories",
+    y: "Calories",
+    swarm: true,
+    duration: 0,
+    shapeConfig: {Circle: {trail: false}},
+    tooltipConfig: {
+        title: d => d.Item,
+        tbody: [
+            ["Label", d => d.TopLabel],
+            ["Calories", d => d.Calories],
+            ["Protein", d => d.Protein],
+            ["Fat", d => d.Total_Fat],
+            ["Carbs", d => d.Total_Carbs],            
+        ]
+    },
+    on: {"click.shape": function(d){
+            if (selected[lastSelected].Item != d.Item) {
+                lastSelected = Math.abs(lastSelected - 1);
+                selected[lastSelected] = d;   
+            }
+            // console.log(selected[0].Item, " | ", selected[1].Item);
+            update();
+        },
+        "click.legend": () => {},
+    },
+    zoomDoubleClick: false,
+};
+
+var radarConfig = {
+    data: [],
+    groupBy: "id",
+    metric: "axis",
+    value: "pct",
+    duration: 0,
+    levelFormat: d => `${Math.floor(Math.pow(d, 2) * 100)}%`,
+    tooltipConfig: {
+        title: d => d.id,
+        tbody: [
+            ["Nutrient", d => d.axis],
+            ["Amount", d => d.value],
+            ["% Daily value", d => `${Math.floor(Math.pow(d.pct, 2) * 100)}%`]
+        ]
+    },
+    axisConfig: {
+        gridConfig: {
+            stroke: ring => isDV(ring) ? "#101418" : "#d0d0d0",
+            strokeWidth: ring => isDV(ring) ? 2.5 : 1,
+            strokeDasharray: ring => isDV(ring) ? "6 4" : "0"
+        },
+        barConfig: {
+            stroke: "#d0d0d0",
+            strokeWidth: 1
+        }
+    },
+    on: { "click.legend": () => {} }
+};
+
+const isDV = ring => Math.abs(ring.value - 1) < 1e-9;
+
+function renderSwarm() {
+    if (!data.length) return;
+    swarmChart
+        .config(swarmConfig)
+        .render();
+}
+
+function renderCompare() {
+    const rows = [];
+    selected.forEach(d => METRICS.forEach(m => rows.push({
+        id: d.Item, axis: m.label,
+        pct: Math.sqrt(d[m.key] / m.dv),
+        value: d[m.key]
+    })));
+    if (rows[0].id == undefined ) {
+        // The daily-value ring: a fake series at exactly 100% on every axis
+        METRICS.forEach(m => rows.push({ id: "Click a Point to see Data", axis: m.label, value: 1 }));
+    }
+    radarConfig.data = rows;
+    radarChart.config(radarConfig).render();
+}
+
+
+function update() { 
+    renderSwarm(); 
+    renderCompare(); 
+}
+
+
+function onCategoryChanged() {
+    var select = d3.select('#categorySelect').node();
+    category = select.options[select.selectedIndex].value;
+
+    if (category == "All") {
+        swarmConfig.data = data;
+    } else {
+        swarmConfig.data = data.filter((d) => d.TopLabel == category);
+    }
+
+    update();
+}
+
+function onAxisChanged() {
+    var select = d3.select('#axisSelect').node();
+    horAxis = select.options[select.selectedIndex].value;
+
+    swarmConfig.x = horAxis;
+
+    update();
+}
+
+function onChartChanged() {
+    var select = d3.select('#chartSelect').node();
+    chartType = select.options[select.selectedIndex].value;
+
+    if (chartType == "Bee Swarm Plot") {
+        swarmConfig.y = "Calories";
+        swarmConfig.swarm = true;
+    } else if (chartType == "Multi Swarm Plot") {
+        swarmConfig.y = "TopLabel";
+        swarmConfig.swarm = true;
+    } else if (chartType == "Scatter Plot") {
+        swarmConfig.y = "Calories";
+        swarmConfig.swarm = false;
+    }
+
+    update();
+}
+
+d3.csv('./MyCheesecakeFactoryData_clean.csv', function (csv) {
+    csv.forEach(d => METRICS.forEach(m => { d[m.key] = +d[m.key]; }));  
+
+    data = csv;
+
+    swarmConfig.data = data;
+
+    
+    //Create SVGs for charts
+    d3.select("#chart1")
+        .append("svg:svg")
+        .attr("id", "svg1")
+        .attr("width", width1)
+        .attr("height", height1);
+
+    d3.select("#chart2")
+        .append("svg:svg")
+        .attr("id", "svg2")
+        .attr("width", width2)
+        .attr("height", height2);
+        
+        
+    const key = d3.select("#svg2")
+        .append("svg")
+        .attr("width", 220)
+        .attr("height", 20)
+        .attr("y", 410)
+        .attr("x", 100);
+
+    key.append("line")
+        .attr("x1", 0).attr("x2", 28)
+        .attr("y1", 10).attr("y2", 10)
+        .style("stroke", "#101418")
+        .style("stroke-width", "2.5")
+        .style("stroke-dasharray", "6 4");
+
+    key.append("text")
+        .attr("x", 36).attr("y", 14)
+        .style("font-size", "10px")
+        .style("fill", "#555c66")
+        .text("FDA Daily Reccomended Amount");
+
+
+    renderSwarm();
+    renderCompare();
+
+});
+
