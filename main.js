@@ -42,7 +42,13 @@ var swarmConfig = {
     y: "Calories",
     swarm: true,
     duration: 0,
-    shapeConfig: {Circle: {trail: false}},
+    shapeConfig: {
+    Circle: {
+        trail: false,
+        stroke: d => isSelected(d) ? "#101418" : "none",                // dark outline on selected dots
+        strokeWidth: d => isSelected(d) ? 2.5 : 0
+    }
+},
     tooltipConfig: {
         title: d => d.Item,
         tbody: [
@@ -62,6 +68,7 @@ var swarmConfig = {
             update();
         },
         "click.legend": () => {},
+        "mousemove.legend": () => {},
     },
     zoomDoubleClick: false,
 };
@@ -92,10 +99,15 @@ var radarConfig = {
             strokeWidth: 1
         }
     },
-    on: { "click.legend": () => {} }
+    on: { 
+            "click.legend": () => {},
+            "mousemove.legend": () => {}, 
+        }
 };
 
 const isDV = ring => Math.abs(ring.value - 1) < 1e-9;
+
+const isSelected = d => selected.some(s => s.Item === d.Item);
 
 function renderSwarm() {
     if (!data.length) return;
@@ -112,8 +124,7 @@ function renderCompare() {
         value: d[m.key]
     })));
     if (rows[0].id == undefined ) {
-        // The daily-value ring: a fake series at exactly 100% on every axis
-        METRICS.forEach(m => rows.push({ id: "Click a Point to see Data", axis: m.label, value: 1 }));
+        METRICS.forEach(m => rows[0] = { id: "Click a Point to see Data", axis: m.label, value: 1 });
     }
     radarConfig.data = rows;
     radarChart.config(radarConfig).render();
@@ -161,6 +172,11 @@ function onChartChanged() {
     } else if (chartType == "Scatter Plot") {
         swarmConfig.y = "Calories";
         swarmConfig.swarm = false;
+        if (swarmConfig.x == "Calories") {
+            swarmConfig.x = "Protein";
+            var select = d3.select('#axisSelect').node().selectedIndex = 1;
+            console.log(select.selectedIndex)
+        }
     }
 
     update();

@@ -18,38 +18,49 @@
     <br />
     <div id="wrapper">
     <section class="panel">
-        <h3 class="chart-title">All Menu items</h3>
+        <h3 class="chart1-title">All Dishes Distributed by Nutrients</h3>
         <div id="chart1"></div>
 
         <fieldset class="controls">
             <legend>Chart options</legend>
-            <select class="custom-select" id="categorySelect" onchange="onCategoryChanged()">
-                <option>All</option>
-                <option>Food</option>
-                <option>Drinks</option>
-                <option value="Add_Ons">Add Ons</option>
-            </select>
-            <select class="custom-select" id="axisSelect" onchange="onAxisChanged()">
-                <option>Calories</option>
-                <option>Protein</option>
-                <option value="Total_Carbs">Carbs</option>
-                <option value="Total_Fat">Fat</option>
-                <option>Cholesterol</option>
-                <option>Sodium</option>
-                <option>Sugars</option>
-            </select>
-            <select class="custom-select" id="chartSelect" onchange="onChartChanged()">
-                <option>Bee Swarm Plot</option>
-                <option>Multi Swarm Plot</option>
-                <option>Scatter Plot</option>
-            </select>
-        </fieldset>
-    </section>
+
+            <label class="control">
+                <span>Dish type</span>
+                <select class="custom-select" id="categorySelect" onchange="onCategoryChanged()">
+                    <option>All</option>
+                    <option>Food</option>
+                    <option>Drinks</option>
+                    <option value="Add_Ons">Add Ons</option>
+                </select>
+            </label>
+
+            <label class="control">
+                <span>Nutrient</span>
+                <select class="custom-select" id="axisSelect" onchange="onAxisChanged()">
+                    <option>Calories</option>
+                    <option>Protein</option>
+                    <option value="Total_Carbs">Carbs</option>
+                    <option value="Total_Fat">Fat</option>
+                    <option>Cholesterol</option>
+                    <option>Sodium</option>
+                    <option>Sugars</option>
+                </select>
+            </label>
+
+            <label class="control">
+                <span>Plot type</span>
+                <select class="custom-select" id="chartSelect" onchange="onChartChanged()">
+                    <option>Bee Swarm Plot</option>
+                    <option>Multi Swarm Plot</option>
+                    <option>Scatter Plot</option>
+                </select>
+            </label>
+        </fieldset>    
+</section>
 
     <section class="panel">
-        <h3 class="chart-title">Compare Two Dishes</h3>
+        <h3 class="chart2-title">Compare Two Dishes by Percent DV of Nutrients</h3>
         <div id="chart2"></div>
-        </div>
     </section>
 </div>
 </body>
