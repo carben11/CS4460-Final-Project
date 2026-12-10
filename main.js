@@ -141,7 +141,6 @@ function update() {
 
 
 function onCategoryChanged() {
-    console.log("Test")
     var select = d3.select('#categorySelect').node();
     category = select.options[select.selectedIndex].value;
     console.log(category)
@@ -149,7 +148,6 @@ function onCategoryChanged() {
     if (category == "All") {
         swarmConfig.data = data;
     } else {
-        console.log(category)
         swarmConfig.data = data.filter((d) => d.TopLabel == category);
     }
 
@@ -228,7 +226,7 @@ d3.csv('./MyCheesecakeFactoryData_clean.csv', function (csv) {
         .attr("x", 36).attr("y", 14)
         .style("font-size", "10px")
         .style("fill", "#555c66")
-        .text("FDA Daily Reccomended Amount");
+        .text("FDA Daily Recomended Amount");
 
 
     renderSwarm();
