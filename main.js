@@ -141,12 +141,15 @@ function update() {
 
 
 function onCategoryChanged() {
+    console.log("Test")
     var select = d3.select('#categorySelect').node();
     category = select.options[select.selectedIndex].value;
+    console.log(category)
 
     if (category == "All") {
         swarmConfig.data = data;
     } else {
+        console.log(category)
         swarmConfig.data = data.filter((d) => d.TopLabel == category);
     }
 
