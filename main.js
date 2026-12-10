@@ -71,6 +71,8 @@ var swarmConfig = {
         "mousemove.legend": () => {},
     },
     zoomDoubleClick: false,
+    zoomScroll: false
+
 };
 
 var radarConfig = {
@@ -102,7 +104,8 @@ var radarConfig = {
     on: { 
             "click.legend": () => {},
             "mousemove.legend": () => {}, 
-        }
+        },
+    zoomScroll: false
 };
 
 const isDV = ring => Math.abs(ring.value - 1) < 1e-9;

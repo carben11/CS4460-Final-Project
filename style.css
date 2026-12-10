@@ -110,7 +110,7 @@ path.domain {
 
 .control {
     display: flex;
-    flex-direction: column;     /* text above the dropdown */
+    flex-direction: column; 
     gap: 4px;
 }
 
