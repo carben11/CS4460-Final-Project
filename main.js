@@ -6,6 +6,7 @@ var height1 = 500;
 var width2 = 400;
 var height2 = 440;
 
+// Chart 1 changes
 var category = "All";
 var horAxis = "Protein";
 var chartType = "Bee Swarm Plot"
@@ -18,22 +19,23 @@ var lastSelected = 1;
 
 var label = "Food";
 
-
+// Nutrient DVs
 const METRICS = [
-  { key: "Calories",      label: "Calories",      unit: "",   dv: 2000  },
-  { key: "Total_Fat",     label: "Fat",           unit: "g",  dv: 78    },
-  { key: "Saturated_Fat", label: "Saturated fat", unit: "g",  dv: 20    },
-  { key: "Cholesterol",   label: "Cholesterol",   unit: "mg", dv: 300   },
-  { key: "Sodium",        label: "Sodium",        unit: "mg", dv: 2300  },
-  { key: "Protein",       label: "Protein",       unit: "g",  dv: 100,  },
-  { key: "Total_Carbs",   label: "Carbs",         unit: "g",  dv: 275   },
-  { key: "Fiber",         label: "Fiber",         unit: "g",  dv: 28    },
-  { key: "Sugars",        label: "Sugars",        unit: "g",  dv: 50    }
+  { key: "Calories",      label: "Calories",      dv: 2000  },
+  { key: "Total_Fat",     label: "Fat",           dv: 78    },
+  { key: "Saturated_Fat", label: "Saturated fat", dv: 20    },
+  { key: "Cholesterol",   label: "Cholesterol",   dv: 300   },
+  { key: "Sodium",        label: "Sodium",        dv: 2300  },
+  { key: "Protein",       label: "Protein",       dv: 100,  },
+  { key: "Total_Carbs",   label: "Carbs",         dv: 275   },
+  { key: "Fiber",         label: "Fiber",         dv: 28    },
+  { key: "Sugars",        label: "Sugars",        dv: 50    }
 ];
 
 const swarmChart = new d3plus.Plot().select("#chart1");
 const radarChart = new d3plus.Radar().select("#chart2");
 
+// Chart Configs
 var swarmConfig = {
     data: data,
     groupBy: "Item",
@@ -59,7 +61,7 @@ var swarmConfig = {
             ["Carbs", d => d.Total_Carbs],            
         ]
     },
-    on: {"click.shape": function(d){
+    on: {"click.shape": function(d){ // Add clicked shape to selected if it is not already
             if (selected[lastSelected].Item != d.Item) {
                 lastSelected = Math.abs(lastSelected - 1);
                 selected[lastSelected] = d;   
@@ -91,7 +93,7 @@ var radarConfig = {
         ]
     },
     axisConfig: {
-        gridConfig: {
+        gridConfig: { // Make plot grid and show 100% DV line
             stroke: ring => isDV(ring) ? "#101418" : "#d0d0d0",
             strokeWidth: ring => isDV(ring) ? 2.5 : 1,
             strokeDasharray: ring => isDV(ring) ? "6 4" : "0"
@@ -108,18 +110,19 @@ var radarConfig = {
     zoomScroll: false
 };
 
+// Helper Functions
 const isDV = ring => Math.abs(ring.value - 1) < 1e-9;
 
 const isSelected = d => selected.some(s => s.Item === d.Item);
 
-function renderSwarm() {
+function renderSwarm() { // Render chart 1
     if (!data.length) return;
     swarmChart
         .config(swarmConfig)
         .render();
 }
 
-function renderCompare() {
+function renderCompare() { // Render chart 2
     const rows = [];
     selected.forEach(d => METRICS.forEach(m => rows.push({
         id: d.Item, axis: m.label,
@@ -133,13 +136,12 @@ function renderCompare() {
     radarChart.config(radarConfig).render();
 }
 
-
-function update() { 
+function update() { // Re-render both charts
     renderSwarm(); 
     renderCompare(); 
 }
 
-
+// Chart 1 Dropdown Functions
 function onCategoryChanged() {
     var select = d3.select('#categorySelect').node();
     category = select.options[select.selectedIndex].value;
@@ -186,6 +188,7 @@ function onChartChanged() {
     update();
 }
 
+// Render Page
 d3.csv('./MyCheesecakeFactoryData_clean.csv', function (csv) {
     csv.forEach(d => METRICS.forEach(m => { d[m.key] = +d[m.key]; }));  
 
